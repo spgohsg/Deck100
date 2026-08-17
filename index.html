@@ -5,154 +5,558 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Secret Deck 100 - Multiplayer</title>
 <style>
-:root{--primary:#1a73e8;--success:#34a853;--danger:#d93025;--bg:#f0f2f5;--text:#333;--muted:#5f6368;--border:#dadce0}
-*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:20px;min-height:100vh}
-.container{background:#fff;padding:28px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.1);max-width:520px;width:100%;margin:20px auto;text-align:center}
-h1{color:var(--primary);margin-top:0}h2,h3{color:var(--muted)}input,button{width:100%;padding:12px;margin:8px 0;border-radius:8px;font-size:16px}input{border:1px solid var(--border);text-align:center}
-button{background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:700}button:disabled{background:#d1d5db!important;color:#6b7280;cursor:not-allowed}.success{background:var(--success)}.danger{background:var(--danger)}
-.hidden{display:none!important}.divider{border:0;border-top:1px solid #e5e7eb;margin:20px 0}.room-code{font-size:30px;font-weight:800;letter-spacing:4px;color:var(--primary);background:#e8f0fe;border:2px dashed var(--primary);padding:14px;border-radius:10px;margin:12px 0}
-.status-box{background:#f8f9fa;border:1px solid var(--border);border-radius:10px;padding:12px;margin:12px 0}.player-row,.result-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px;background:#f8f9fa;margin:7px 0;text-align:left}
-.badge{padding:4px 8px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}.waiting{background:#fef3c7;color:#92400e}.ready{background:#d1fae5;color:#065f46}.card-display{font-size:64px;font-weight:900;color:var(--danger);margin:20px 0;padding:22px;border:3px dashed var(--primary);border-radius:12px;background:#e8f0fe}
-.warning{color:var(--danger);font-size:14px;font-weight:800}.small-note{color:var(--muted);font-size:13px;line-height:1.45}.spinner{font-size:52px;font-weight:900;color:var(--primary);padding:20px;animation:pulse .12s linear infinite alternate}@keyframes pulse{from{transform:scale(.92);opacity:.55}to{transform:scale(1.06);opacity:1}}
-.result-number{font-size:22px;font-weight:900;color:var(--danger)}.error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px;border-radius:8px;margin:10px 0}
+:root {
+  --primary: #6366f1;       /* Indigo */
+  --primary-dark: #4f46e5;
+  --success: #10b981;       /* Emerald */
+  --danger: #ef4444;        /* Red */
+  --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #e0e7ff 100%);
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --card-bg: rgba(255, 255, 255, 0.95);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--bg-gradient);
+  color: var(--text);
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container {
+  background: var(--card-bg);
+  backdrop-filter: blur(10px);
+  padding: 32px;
+  border-radius: 24px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.08);
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.5);
+}
+
+h1 { color: var(--primary); margin-top: 0; font-size: 28px; font-weight: 800; }
+h2, h3 { color: var(--text); font-weight: 600; margin-bottom: 16px; }
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  font-size: 16px;
+  border: 2px solid var(--border);
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin: 6px 0;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  background: var(--primary);
+  color: #fff;
+  transition: transform 0.1s, box-shadow 0.2s, opacity 0.2s;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+}
+button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4); }
+button:active { transform: translateY(1px); }
+button:disabled { background: #cbd5e1; box-shadow: none; cursor: not-allowed; opacity: 0.7; }
+button.secondary { background: #e0e7ff; color: var(--primary-dark); box-shadow: none; }
+button.secondary:hover { background: #c7d2fe; }
+button.success { background: var(--success); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+button.danger { background: var(--danger); box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3); }
+
+.hidden { display: none !important; }
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+.room-code-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  margin: 12px 0;
+}
+.room-code {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: var(--primary-dark);
+  background: #eef2ff;
+  padding: 12px 20px;
+  border-radius: 12px;
+  flex-grow: 1;
+}
+.copy-btn { width: auto; height: auto; padding: 12px 16px; margin: 0; font-size: 20px; }
+
+.status-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; }
+
+.player-row, .result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  margin: 8px 0;
+  text-align: left;
+  transition: transform 0.2s;
+}
+.result-row:hover { transform: scale(1.02); }
+
+.badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.waiting { background: #fef3c7; color: #92400e; }
+.ready { background: #d1fae5; color: #065f46; }
+
+.card-display {
+  font-size: 80px;
+  font-weight: 900;
+  color: var(--danger);
+  margin: 24px 0;
+  padding: 20px;
+  border: 4px solid var(--primary);
+  border-radius: 16px;
+  background: #eef2ff;
+  animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+.warning { color: var(--danger); font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+.small-note { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 8px; }
+
+/* Spin Animation */
+.spinner-container { height: 120px; display: flex; align-items: center; justify-content: center; margin: 20px 0; }
+.spinner-emoji { font-size: 60px; animation: spin 0.15s linear infinite; }
+@keyframes spin { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(180deg); } 100% { transform: translateY(0) rotate(360deg); } }
+
+.result-number { font-size: 24px; font-weight: 900; color: var(--primary-dark); }
+
+/* Toast Notifications */
+#toastContainer { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+.toast { background: #fff; padding: 14px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.1); border-left: 5px solid var(--primary); font-size: 14px; animation: slideIn 0.3s ease-out forwards; max-width: 300px; }
+.toast.error { border-left-color: var(--danger); }
+.toast.success { border-left-color: var(--success); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 </style>
 </head>
 <body>
+
+<div id="toastContainer"></div>
+
 <div class="container">
-<h1>🃏 Secret Deck 100</h1>
-<p class="small-note">Each player uses their own phone. Spin once, keep your number secret, and wait for the Game Master to reveal everyone.</p>
-<div id="errorBox" class="error hidden"></div>
+  <h1>🃏 Secret Deck 100</h1>
+  <p class="small-note">Each player uses their own phone. Spin once, keep your number secret, and wait for the Game Master to reveal everyone.</p>
 
-<div id="setupScreen">
-<h2>Create or Join Game</h2>
-<input id="nameInput" type="text" maxlength="20" placeholder="Your Name">
-<hr class="divider">
-<input id="playerCountInput" type="number" min="1" max="100" placeholder="Number of Players (1-100)">
-<button id="createRoomBtn">Create Room (Game Master)</button>
-<div class="small-note">— OR —</div>
-<input id="roomCodeInput" type="text" maxlength="5" inputmode="numeric" placeholder="5-digit Room Code">
-<button id="joinRoomBtn" class="success">Join Existing Room</button>
-<div id="setupStatus" class="small-note"></div>
-</div>
+  <div id="setupScreen">
+    <h2>Create or Join Game</h2>
+    <input id="nameInput" type="text" maxlength="20" placeholder="Your Name">
+    <hr class="divider">
+    <input id="playerCountInput" type="number" min="1" max="100" placeholder="Number of Players (1-100)">
+    <button id="createRoomBtn">Create Room (Game Master)</button>
+    <div class="small-note">— OR —</div>
+    <input id="roomCodeInput" type="text" maxlength="5" inputmode="numeric" placeholder="5-digit Room Code">
+    <button id="joinRoomBtn" class="success">Join Existing Room</button>
+  </div>
 
-<div id="hostScreen" class="hidden">
-<p>Share this room code with the players:</p>
-<div id="hostRoomCode" class="room-code">-----</div>
-<div class="status-box"><strong id="hostCountText">0 / 0 players joined</strong><br><span id="hostSpinCountText" class="small-note">0 players have spun</span></div>
-<h3>Players</h3><div id="hostPlayerList"></div>
-<button id="revealAllBtn" class="success" disabled>🔓 Reveal Final Results</button>
-<div class="small-note">Reveal becomes available when all expected players have joined and spun.</div>
-<hr class="divider"><button id="deleteRoomBtn" class="danger">Delete Current Room</button>
-</div>
+  <div id="hostScreen" class="hidden">
+    <h2>Game Master Room</h2>
+    <p class="small-note">Share this code with players:</p>
+    <div class="room-code-box">
+      <div id="hostRoomCode" class="room-code">-----</div>
+      <button id="copyCodeBtn" class="secondary copy-btn">📋</button>
+    </div>
+    <div class="status-box">
+      <strong id="hostCountText">0 / 0 players joined</strong><br>
+      <span id="hostSpinCountText" class="small-note">0 players have spun</span>
+    </div>
+    <h3>Players</h3>
+    <div id="hostPlayerList"></div>
+    <button id="revealAllBtn" class="success" disabled>🔓 Reveal Final Results</button>
+    <div class="small-note">Available when all players join and spin.</div>
+    <hr class="divider">
+    <button id="deleteRoomBtn" class="danger">Delete Current Room</button>
+  </div>
 
-<div id="playerScreen" class="hidden">
-<h2>Hello, <span id="playerGreeting"></span></h2><p>Room <strong id="playerRoomCode"></strong></p>
-<div id="preSpinArea"><p>When ready, spin once. Your number will be unique within this room.</p><button id="spinBtn">🎰 Spin My Number</button></div>
-<div id="spinningArea" class="hidden"><div class="spinner">🎰</div><p>Spinning...</p></div>
-<div id="secretArea" class="hidden"><p class="warning">⚠️ Keep your number secret from everyone else.</p><button id="showMyNumberBtn">👁️ Show My Number</button><div id="myNumberDisplay" class="card-display hidden">--</div><p class="small-note">Your number is locked. Wait for the Game Master to reveal the final dashboard.</p></div>
-</div>
+  <div id="playerScreen" class="hidden">
+    <h2>Hello, <span id="playerGreeting"></span>!</h2>
+    <p class="small-note">Room Code: <strong id="playerRoomCode"></strong></p>
+    
+    <div id="preSpinArea">
+      <p>When ready, spin to get your unique number.</p>
+      <button id="spinBtn">🎰 Spin My Number</button>
+    </div>
 
-<div id="resultScreen" class="hidden"><h2>🎉 Final Results</h2><p>Numbers are shown in ascending order.</p><div id="resultList"></div><button id="leaveBtn">Leave / Reload</button></div>
+    <div id="spinningArea" class="hidden">
+      <div class="spinner-container"><div class="spinner-emoji">🎰</div></div>
+      <p>Spinning the deck...</p>
+    </div>
+
+    <div id="secretArea" class="hidden">
+      <p class="warning">⚠️ Keep your number secret!</p>
+      <button id="showMyNumberBtn" class="secondary">👁️ Show My Number</button>
+      <div id="myNumberDisplay" class="card-display hidden">--</div>
+      <p class="small-note">Your number is locked. Wait for the Game Master to reveal.</p>
+    </div>
+  </div>
+
+  <div id="resultScreen" class="hidden">
+    <h2>🎉 Final Results</h2>
+    <p class="small-note">Numbers shown in ascending order.</p>
+    <div id="resultList"></div>
+    <button id="leaveBtn" class="secondary">Leave Game</button>
+  </div>
 </div>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-import {getDatabase,ref,set,update,get,onValue,remove,push,runTransaction,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getDatabase, ref, set, update, get, onValue, remove, push, runTransaction, serverTimestamp, off } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
-const firebaseConfig={apiKey:"AIzaSyDEaU5Tm2lpc-fH0r9-LJdKuKSF8_h0tf8",authDomain:"emo-card-game.firebaseapp.com",databaseURL:"https://emo-card-game-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"emo-card-game",storageBucket:"emo-card-game.firebasestorage.app",messagingSenderId:"621452932692",appId:"1:621452932692:web:b92c03843dc9023d42dfc1"};
-const app=initializeApp(firebaseConfig), db=getDatabase(app);
+const firebaseConfig = {
+  apiKey: "AIzaSyDEaU5Tm2lpc-fH0r9-LJdKuKSF8_h0tf8",
+  authDomain: "emo-card-game.firebaseapp.com",
+  databaseURL: "https://emo-card-game-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "emo-card-game",
+  storageBucket: "emo-card-game.firebasestorage.app",
+  messagingSenderId: "621452932692",
+  appId: "1:621452932692:web:b92c03843dc9023d42dfc1"
+};
 
-let roomId="",playerId="",myName="",isHost=false,myNumber=null;
-const setupScreen=document.getElementById("setupScreen"),hostScreen=document.getElementById("hostScreen"),playerScreen=document.getElementById("playerScreen"),resultScreen=document.getElementById("resultScreen");
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
 
-function showScreen(s){[setupScreen,hostScreen,playerScreen,resultScreen].forEach(x=>x.classList.add("hidden"));s.classList.remove("hidden")}
-function showError(m){const b=document.getElementById("errorBox");b.textContent=m;b.classList.remove("hidden")}
-function clearError(){document.getElementById("errorBox").classList.add("hidden")}
-function esc(v){return String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
-function makeDeck(){const d={};for(let i=1;i<=100;i++)d[i]=true;return d}
-function randomRoomCode(){return String(Math.floor(10000+Math.random()*90000))}
-async function createUniqueRoomCode(){while(true){const c=randomRoomCode();const s=await get(ref(db,`numberRooms/${c}`));if(!s.exists())return c}}
+let roomId = "", playerId = "", myName = "", isHost = false, myNumber = null;
+let roomListenerRef = null;
 
-document.getElementById("createRoomBtn").addEventListener("click",async()=>{
-clearError();
-try{
-myName=document.getElementById("nameInput").value.trim()||"Game Master";
-const targetPlayers=Number(document.getElementById("playerCountInput").value);
-if(!Number.isInteger(targetPlayers)||targetPlayers<1||targetPlayers>100){alert("Please enter a valid player count from 1 to 100.");return}
-document.getElementById("setupStatus").textContent="Creating room...";
-roomId=await createUniqueRoomCode();isHost=true;
-await set(ref(db,`numberRooms/${roomId}`),{status:"waiting",hostName:myName,targetPlayers,createdAt:serverTimestamp(),deck:makeDeck()});
-document.getElementById("hostRoomCode").textContent=roomId;showScreen(hostScreen);listenToRoom();
-}catch(err){console.error(err);showError("Unable to create room: "+err.message)}
-});
+// DOM Elements
+const screens = {
+  setup: document.getElementById("setupScreen"),
+  host: document.getElementById("hostScreen"),
+  player: document.getElementById("playerScreen"),
+  result: document.getElementById("resultScreen")
+};
 
-document.getElementById("joinRoomBtn").addEventListener("click",async()=>{
-clearError();
-try{
-myName=document.getElementById("nameInput").value.trim();roomId=document.getElementById("roomCodeInput").value.trim();
-if(!myName){alert("Please enter your name.");return} if(!/^\d{5}$/.test(roomId)){alert("Please enter a valid 5-digit room code.");return}
-document.getElementById("setupStatus").textContent="Joining room...";
-const roomSnap=await get(ref(db,`numberRooms/${roomId}`));if(!roomSnap.exists()){alert("Room not found.");return}
-const room=roomSnap.val();if(room.status!=="waiting"){alert("This room is no longer accepting players.");return}
-const existingPlayers=room.players||{};if(Object.keys(existingPlayers).length>=Number(room.targetPlayers||0)){alert("This room is already full.");return}
-const newPlayerRef=push(ref(db,`numberRooms/${roomId}/players`));playerId=newPlayerRef.key;
-await set(newPlayerRef,{name:myName,spun:false,joinedAt:serverTimestamp()});
-document.getElementById("playerGreeting").textContent=myName;document.getElementById("playerRoomCode").textContent=roomId;showScreen(playerScreen);listenToRoom();
-}catch(err){console.error(err);showError("Unable to join room: "+err.message)}
-});
-
-function listenToRoom(){
-onValue(ref(db,`numberRooms/${roomId}`),snap=>{
-if(!snap.exists()){alert("This room has been deleted.");window.location.reload();return}
-const room=snap.val();if(isHost)renderHost(room);if(room.status==="revealed")renderFinalResults(room);
-});
+function showScreen(screenName) {
+  Object.values(screens).forEach(s => s.classList.add("hidden"));
+  screens[screenName].classList.remove("hidden");
 }
 
-function renderHost(room){
-const players=room.players||{},entries=Object.entries(players),joined=entries.length,spun=entries.filter(([,p])=>p.spun).length,target=Number(room.targetPlayers||0);
-document.getElementById("hostCountText").textContent=`${joined} / ${target} players joined`;
-document.getElementById("hostSpinCountText").textContent=`${spun} player${spun===1?"":"s"} have spun`;
-const list=document.getElementById("hostPlayerList");list.innerHTML="";
-entries.sort((a,b)=>(a[1].joinedAt||0)-(b[1].joinedAt||0)).forEach(([,p])=>{const row=document.createElement("div");row.className="player-row";row.innerHTML=`<span>👤 <strong>${esc(p.name)}</strong></span><span class="badge ${p.spun?"ready":"waiting"}">${p.spun?"✓ Number locked":"⏳ Waiting to spin"}</span>`;list.appendChild(row)});
-document.getElementById("revealAllBtn").disabled=!(target>0&&joined===target&&spun===target);
+function showToast(message, type = 'info') {
+  const container = document.getElementById("toastContainer");
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
 }
 
-document.getElementById("spinBtn").addEventListener("click",async()=>{
-if(!roomId||!playerId||myNumber!==null)return;clearError();
-document.getElementById("preSpinArea").classList.add("hidden");document.getElementById("spinningArea").classList.remove("hidden");playSpinSound();
-await new Promise(r=>setTimeout(r,900));
-try{
-let chosenNumber=null;
-const tx=await runTransaction(ref(db,`numberRooms/${roomId}`),room=>{
-if(!room||room.status!=="waiting"||!room.players||!room.players[playerId])return;
-if(room.players[playerId].spun)return room;
-const deck=room.deck||{},available=Object.keys(deck).filter(k=>deck[k]===true);if(!available.length)return;
-const pickedKey=available[Math.floor(Math.random()*available.length)];chosenNumber=Number(pickedKey);delete room.deck[pickedKey];
-room.players[playerId].spun=true;room.players[playerId].spunAt=Date.now();room.secrets=room.secrets||{};room.secrets[playerId]={number:chosenNumber};return room;
-});
-if(!tx.committed||chosenNumber===null)throw new Error("Could not allocate a number. Please try again.");
-myNumber=chosenNumber;document.getElementById("spinningArea").classList.add("hidden");document.getElementById("secretArea").classList.remove("hidden");document.getElementById("myNumberDisplay").textContent=String(myNumber);
-}catch(err){console.error(err);document.getElementById("spinningArea").classList.add("hidden");document.getElementById("preSpinArea").classList.remove("hidden");showError("Spin failed: "+err.message)}
-});
-
-document.getElementById("showMyNumberBtn").addEventListener("click",()=>{
-const d=document.getElementById("myNumberDisplay"),b=document.getElementById("showMyNumberBtn");
-if(d.classList.contains("hidden")){d.classList.remove("hidden");b.textContent="🙈 Hide My Number"}else{d.classList.add("hidden");b.textContent="👁️ Show My Number"}
-});
-
-document.getElementById("revealAllBtn").addEventListener("click",async()=>{try{playRevealSound();await update(ref(db,`numberRooms/${roomId}`),{status:"revealed",revealedAt:serverTimestamp()})}catch(err){console.error(err);showError("Unable to reveal results: "+err.message)}});
-
-function renderFinalResults(room){
-const players=room.players||{},secrets=room.secrets||{},results=Object.entries(players).map(([id,p])=>({name:p.name,number:secrets[id]?.number??null})).filter(x=>x.number!==null).sort((a,b)=>a.number-b.number);
-const list=document.getElementById("resultList");list.innerHTML="";results.forEach(x=>{const row=document.createElement("div");row.className="result-row";row.innerHTML=`<strong>👤 ${esc(x.name)}</strong><span class="result-number">${x.number}</span>`;list.appendChild(row)});showScreen(resultScreen);
+function esc(v) {
+  const div = document.createElement('div');
+  div.textContent = String(v ?? "");
+  return div.innerHTML;
 }
 
-document.getElementById("deleteRoomBtn").addEventListener("click",async()=>{if(!confirm("Delete this room? This cannot be undone."))return;try{await remove(ref(db,`numberRooms/${roomId}`));window.location.reload()}catch(err){console.error(err);showError("Unable to delete room: "+err.message)}});
-document.getElementById("leaveBtn").addEventListener("click",()=>window.location.reload());
+// Session Management (Prevent refresh loss)
+function saveSession() {
+  sessionStorage.setItem('session', JSON.stringify({ roomId, playerId, myName, isHost, myNumber }));
+}
 
-function getAudioContext(){return new(window.AudioContext||window.webkitAudioContext)()}
-function playSpinSound(){try{const ctx=getAudioContext(),now=ctx.currentTime;for(let i=0;i<4;i++){const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="triangle";osc.frequency.setValueAtTime(150+i*100,now+i*.08);osc.frequency.exponentialRampToValueAtTime(600+i*100,now+i*.08+.06);gain.gain.setValueAtTime(.15,now+i*.08);gain.gain.exponentialRampToValueAtTime(.01,now+i*.08+.06);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.08);osc.stop(now+i*.08+.06)}}catch(e){}}
-function playRevealSound(){try{const ctx=getAudioContext(),now=ctx.currentTime;[261.63,329.63,392,523.25].forEach((f,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.setValueAtTime(f,now+i*.05);gain.gain.setValueAtTime(.2,now+i*.05);gain.gain.exponentialRampToValueAtTime(.001,now+.8);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.05);osc.stop(now+.8)})}catch(e){}}
+function loadSession() {
+  const session = sessionStorage.getItem('session');
+  if (!session) return false;
+  const data = JSON.parse(session);
+  roomId = data.roomId; playerId = data.playerId; myName = data.myName; isHost = data.isHost; myNumber = data.myNumber;
+  return true;
+}
+
+function clearSession() {
+  sessionStorage.removeItem('session');
+}
+
+// Audio Context Singleton
+let audioCtx = null;
+function getAudioContext() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playSpinSound() {
+  try {
+    const ctx = getAudioContext(), now = ctx.currentTime;
+    for (let i = 0; i < 4; i++) {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(150 + i * 100, now + i * 0.08);
+      osc.frequency.exponentialRampToValueAtTime(600 + i * 100, now + i * 0.08 + 0.06);
+      gain.gain.setValueAtTime(0.15, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.06);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.06);
+    }
+  } catch (e) {}
+}
+
+function playRevealSound() {
+  try {
+    const ctx = getAudioContext(), now = ctx.currentTime;
+    [261.63, 329.63, 392, 523.25].forEach((f, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = "sine"; osc.frequency.setValueAtTime(f, now + i * 0.05);
+      gain.gain.setValueAtTime(0.2, now + i * 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + i * 0.05); osc.stop(now + 0.8);
+    });
+  } catch (e) {}
+}
+
+// Logic
+function makeDeck() { const d = {}; for (let i = 1; i <= 100; i++) d[i] = true; return d; }
+
+function listenToRoom() {
+  if (roomListenerRef) off(roomListenerRef);
+  roomListenerRef = ref(db, `numberRooms/${roomId}`);
+  
+  onValue(roomListenerRef, snap => {
+    if (!snap.exists()) {
+      showToast("This room has been deleted by the host.", "error");
+      clearSession();
+      setTimeout(() => window.location.reload(), 1500);
+      return;
+    }
+    const room = snap.val();
+    if (isHost) renderHost(room);
+    if (room.status === "revealed") renderFinalResults(room);
+  });
+}
+
+function renderHost(room) {
+  const players = room.players || {};
+  const entries = Object.entries(players);
+  const joined = entries.length;
+  const spun = entries.filter(([, p]) => p.spun).length;
+  const target = Number(room.targetPlayers || 0);
+
+  document.getElementById("hostCountText").textContent = `${joined} / ${target} players joined`;
+  document.getElementById("hostSpinCountText").textContent = `${spun} player${spun === 1 ? "" : "s"} have spun`;
+  
+  const list = document.getElementById("hostPlayerList");
+  list.innerHTML = "";
+  
+  entries.sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0)).forEach(([, p]) => {
+    const row = document.createElement("div");
+    row.className = "player-row";
+    row.innerHTML = `<span>👤 <strong>${esc(p.name)}</strong></span><span class="badge ${p.spun ? "ready" : "waiting"}">${p.spun ? "✓ Locked" : "⏳ Waiting"}</span>`;
+    list.appendChild(row);
+  });
+
+  document.getElementById("revealAllBtn").disabled = !(target > 0 && joined === target && spun === target);
+}
+
+function renderFinalResults(room) {
+  const players = room.players || {};
+  const secrets = room.secrets || {};
+  const results = Object.entries(players)
+    .map(([id, p]) => ({ name: p.name, number: secrets[id]?.number ?? null }))
+    .filter(x => x.number !== null)
+    .sort((a, b) => a.number - b.number);
+
+  const list = document.getElementById("resultList");
+  list.innerHTML = "";
+  results.forEach(x => {
+    const row = document.createElement("div");
+    row.className = "result-row";
+    row.innerHTML = `<strong>👤 ${esc(x.name)}</strong><span class="result-number">${x.number}</span>`;
+    list.appendChild(row);
+  });
+  showScreen("result");
+}
+
+// Event Listeners
+document.getElementById("createRoomBtn").addEventListener("click", async () => {
+  myName = document.getElementById("nameInput").value.trim() || "Game Master";
+  const targetPlayers = Number(document.getElementById("playerCountInput").value);
+  
+  if (!Number.isInteger(targetPlayers) || targetPlayers < 1 || targetPlayers > 100) {
+    showToast("Please enter a valid player count (1-100).", "error");
+    return;
+  }
+
+  try {
+    let code = String(Math.floor(10000 + Math.random() * 90000));
+    const snap = await get(ref(db, `numberRooms/${code}`));
+    while (snap.exists()) { code = String(Math.floor(10000 + Math.random() * 90000)); }
+    
+    roomId = code; isHost = true;
+    await set(ref(db, `numberRooms/${roomId}`), {
+      status: "waiting", hostName: myName, targetPlayers, createdAt: serverTimestamp(), deck: makeDeck()
+    });
+    
+    saveSession();
+    document.getElementById("hostRoomCode").textContent = roomId;
+    showScreen("host");
+    listenToRoom();
+  } catch (err) {
+    showToast("Unable to create room: " + err.message, "error");
+  }
+});
+
+document.getElementById("joinRoomBtn").addEventListener("click", async () => {
+  myName = document.getElementById("nameInput").value.trim();
+  roomId = document.getElementById("roomCodeInput").value.trim();
+  
+  if (!myName) return showToast("Please enter your name.", "error");
+  if (!/^\d{5}$/.test(roomId)) return showToast("Please enter a valid 5-digit room code.", "error");
+
+  try {
+    const roomSnap = await get(ref(db, `numberRooms/${roomId}`));
+    if (!roomSnap.exists()) return showToast("Room not found.", "error");
+    
+    const room = roomSnap.val();
+    if (room.status !== "waiting") return showToast("This room is no longer accepting players.", "error");
+    
+    const existingPlayers = room.players || {};
+    if (Object.keys(existingPlayers).length >= Number(room.targetPlayers || 0)) {
+      return showToast("This room is already full.", "error");
+    }
+
+    const newPlayerRef = push(ref(db, `numberRooms/${roomId}/players`));
+    playerId = newPlayerRef.key;
+    await set(newPlayerRef, { name: myName, spun: false, joinedAt: serverTimestamp() });
+    
+    saveSession();
+    document.getElementById("playerGreeting").textContent = myName;
+    document.getElementById("playerRoomCode").textContent = roomId;
+    showScreen("player");
+    listenToRoom();
+  } catch (err) {
+    showToast("Unable to join room: " + err.message, "error");
+  }
+});
+
+document.getElementById("spinBtn").addEventListener("click", async () => {
+  if (!roomId || !playerId || myNumber !== null) return;
+  
+  document.getElementById("preSpinArea").classList.add("hidden");
+  document.getElementById("spinningArea").classList.remove("hidden");
+  playSpinSound();
+  await new Promise(r => setTimeout(r, 900)); // Fake spin delay for UX
+
+  try {
+    let chosenNumber = null;
+    const tx = await runTransaction(ref(db, `numberRooms/${roomId}`), room => {
+      if (!room || room.status !== "waiting" || !room.players || !room.players[playerId]) return;
+      if (room.players[playerId].spun) return room;
+      
+      const deck = room.deck || {};
+      const available = Object.keys(deck).filter(k => deck[k] === true);
+      if (!available.length) return;
+      
+      const pickedKey = available[Math.floor(Math.random() * available.length)];
+      chosenNumber = Number(pickedKey);
+      delete room.deck[pickedKey];
+      
+      room.players[playerId].spun = true;
+      room.players[playerId].spunAt = Date.now();
+      room.secrets = room.secrets || {};
+      room.secrets[playerId] = { number: chosenNumber };
+      return room;
+    });
+
+    if (!tx.committed || chosenNumber === null) throw new Error("Could not allocate a number.");
+    
+    myNumber = chosenNumber;
+    saveSession();
+    document.getElementById("spinningArea").classList.add("hidden");
+    document.getElementById("secretArea").classList.remove("hidden");
+    document.getElementById("myNumberDisplay").textContent = String(myNumber);
+  } catch (err) {
+    document.getElementById("spinningArea").classList.add("hidden");
+    document.getElementById("preSpinArea").classList.remove("hidden");
+    showToast("Spin failed: " + err.message, "error");
+  }
+});
+
+document.getElementById("showMyNumberBtn").addEventListener("click", (e) => {
+  const d = document.getElementById("myNumberDisplay");
+  d.classList.toggle("hidden");
+  e.target.textContent = d.classList.contains("hidden") ? "👁️ Show My Number" : "🙈 Hide My Number";
+});
+
+document.getElementById("revealAllBtn").addEventListener("click", async () => {
+  try {
+    playRevealSound();
+    await update(ref(db, `numberRooms/${roomId}`), { status: "revealed", revealedAt: serverTimestamp() });
+  } catch (err) {
+    showToast("Unable to reveal results: " + err.message, "error");
+  }
+});
+
+document.getElementById("deleteRoomBtn").addEventListener("click", async () => {
+  if (!confirm("Delete this room? This cannot be undone.")) return;
+  try {
+    if (roomListenerRef) off(roomListenerRef);
+    await remove(ref(db, `numberRooms/${roomId}`));
+    clearSession();
+    window.location.reload();
+  } catch (err) {
+    showToast("Unable to delete room: " + err.message, "error");
+  }
+});
+
+document.getElementById("leaveBtn").addEventListener("click", () => {
+  if (roomListenerRef) off(roomListenerRef);
+  clearSession();
+  window.location.reload();
+});
+
+document.getElementById("copyCodeBtn").addEventListener("click", () => {
+  navigator.clipboard.writeText(roomId).then(() => {
+    showToast("Room code copied to clipboard!", "success");
+  }).catch(() => showToast("Failed to copy code.", "error"));
+});
+
+// Enter key support
+document.getElementById("roomCodeInput").addEventListener("keypress", (e) => { if (e.key === "Enter") document.getElementById("joinRoomBtn").click(); });
+document.getElementById("playerCountInput").addEventListener("keypress", (e) => { if (e.key === "Enter") document.getElementById("createRoomBtn").click(); });
+
+// On Load: Check for existing session
+window.addEventListener('load', () => {
+  if (loadSession()) {
+    if (isHost) {
+      document.getElementById("hostRoomCode").textContent = roomId;
+      showScreen("host");
+    } else {
+      document.getElementById("playerGreeting").textContent = myName;
+      document.getElementById("playerRoomCode").textContent = roomId;
+      if (myNumber !== null) {
+        document.getElementById("preSpinArea").classList.add("hidden");
+        document.getElementById("secretArea").classList.remove("hidden");
+        document.getElementById("myNumberDisplay").textContent = String(myNumber);
+      }
+      showScreen("player");
+    }
+    listenToRoom();
+  }
+});
 </script>
 </body>
 </html>
